@@ -36,7 +36,7 @@
       <button class="nav" data-view="settings"><span>⚙</span> Ajustes</button>
       <div class="sidebar-bottom">
         <button class="nav" id="open-overlay"><span>❖</span> Abrir overlay <small class="kbd">Shift+Tab</small></button>
-        <div class="version">BETTER AV CLIENT <span>v0.8.5</span></div>
+        <div class="version">BETTER AV CLIENT <span>v0.8.6</span></div>
       </div>
     </aside>
 
@@ -85,8 +85,12 @@
       <div class="inst-head"><span class="moodle-icon sm" id="inst-icon">M</span><div class="side-label" id="inst-name">AULA</div></div>
       <button class="nav active" data-iview="courses"><span><svg class="cap-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 63 24 32 40 1 24Z"/><path d="M13 33.5 32 43l19-9.5V47c0 6-8.500 9-19 9s-19-3-19-9Z"/><path d="M57 27h3v18h-3Z"/><path d="M58.500 43l3.500 11h-7Z"/></svg></span> Mis cursos</button>
       <button class="nav" data-iview="calendar"><span>◷</span> Calendario</button>
+      <button class="nav" data-iview="catalog"><span>⌕</span> Buscar cursos</button>
       <button class="nav" data-iview="tasks"><span>✎</span> Tareas</button>
       <button class="nav" data-iview="grades"><span>★</span> Calificaciones</button>
+      <button class="nav" data-iview="achievements"><span>✪</span> Logros</button>
+      <button class="nav" data-iview="panel"><span>▦</span> Panel</button>
+      <button class="nav" data-iview="reports"><span>☰</span> Informes</button>
       <button class="nav" data-iview="messages"><span>✉</span> Mensajes<em class="nav-badge" id="badge-messages" hidden></em></button>
       <button class="nav" data-iview="notifications"><span>⚑</span> Notificaciones</button>
       <button class="nav" data-iview="files"><span>❐</span> Archivos Better AV</button>
@@ -115,8 +119,12 @@
       <div class="scroller">
       <section class="view active" id="iv-courses"></section>
       <section class="view" id="iv-calendar"></section>
+      <section class="view" id="iv-catalog"></section>
       <section class="view" id="iv-tasks"></section>
       <section class="view" id="iv-grades"></section>
+      <section class="view" id="iv-achievements"></section>
+      <section class="view" id="iv-panel"></section>
+      <section class="view" id="iv-reports"></section>
       <section class="view" id="iv-messages"></section>
       <section class="view" id="iv-notifications"></section>
       <section class="view" id="iv-files"></section>
@@ -233,5 +241,6 @@
   <script src="activities.js"></script>
   <script src="modules.js"></script>
   <script src="social.js"></script>
+  <script src="accountview.js"></script>
 </body>
 </html>

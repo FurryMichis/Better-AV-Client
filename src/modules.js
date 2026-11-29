@@ -211,7 +211,7 @@ const MOD_VIEWS = {
         if (reset) clear(list);
         for (const e of r.entries) list.append(h("article", { class: "mod-entry" },
           h("h4", { text: e.concept || "(sin concepto)" }), modRich(e.definition),
-          h("div", { class: "mod-entry-meta" }, e.author ? h("span", { class: "muted", text: e.author }) : null, e.time ? h("span", { class: "muted", text: fmtDate(e.time) }) : null, !e.approved ? chip("Pendiente de aprobar", "warn") : null),
+          h("div", { class: "mod-entry-meta" }, e.author ? h("span", { class: "muted", text: wf(e.author) }) : null, e.time ? h("span", { class: "muted", text: fmtDate(e.time) }) : null, !e.approved ? chip("Pendiente de aprobar", "warn") : null),
           e.files && e.files.length ? actFiles(e.files) : null));
         from += r.entries.length;
         if (!list.children.length) list.append(h("div", { class: "muted pad", text: "No hay entradas con ese filtro." }));
@@ -282,7 +282,7 @@ const MOD_VIEWS = {
         if (!shown) clear(list);
         for (const e of r.entries) list.append(h("article", { class: "mod-entry" },
           ...e.contents.map(c => h("div", { class: "mod-field" }, h("b", { text: names.get(c.field) || "Campo" }), h("span", { text: c.text }))),
-          h("div", { class: "mod-entry-meta" }, e.author ? h("span", { class: "muted", text: e.author }) : null, e.time ? h("span", { class: "muted", text: fmtDate(e.time) }) : null, !e.approved ? chip("Pendiente de aprobar", "warn") : null)));
+          h("div", { class: "mod-entry-meta" }, e.author ? h("span", { class: "muted", text: wf(e.author) }) : null, e.time ? h("span", { class: "muted", text: fmtDate(e.time) }) : null, !e.approved ? chip("Pendiente de aprobar", "warn") : null)));
         shown += r.entries.length; page++;
         if (!shown) list.append(h("div", { class: "muted pad", text: "Todavía no hay entradas." }));
         count.textContent = r.total ? `${Math.min(shown, r.total)} de ${r.total} entradas` : "";

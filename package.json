@@ -1,6 +1,6 @@
 {
   "name": "better-av-client",
-  "version": "0.8.5",
+  "version": "0.8.6",
   "description": "Cliente de escritorio para aulas virtuales Moodle (Xunta de Galicia y otras comunidades) · Windows y Linux",
   "main": "src/main.js",
   "scripts": {

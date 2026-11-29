@@ -354,6 +354,7 @@ async function syncAll(client, onProgress = () => {}) {
       banner: (c.overviewfiles && c.overviewfiles[0] && c.overviewfiles[0].fileurl) || "",
       progress: typeof c.progress === "number" ? c.progress : null,
       teachers: teachers.slice(0, 3),
+      isTeacher: teachers.some(t => t.id === info.userid),   // 0.8.6: habilita los informes del profesor
       sections
     };
   });

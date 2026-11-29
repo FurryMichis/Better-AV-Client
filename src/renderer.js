@@ -617,6 +617,7 @@ function enterInstance(data) {
   state.data = data;
   state.unseen = new Set(data.unseen || []);
   state.courseId = null; state.sectionId = null; state.convId = null;
+  state.hiddenLoaded = false; state.hiddenOk = undefined; state.hidden = new Set(); state.catStack = null; state.reportsAll = false;   // 0.8.6
   setUnread(data.unreadMessages || 0);
   $("#launcher-shell").hidden = true;
   $("#instance-shell").hidden = false;
@@ -661,8 +662,12 @@ $("#sync-btn").addEventListener("click", async () => {
 const IVIEWS = {
   courses: ["MIS CURSOS", renderCourses],
   calendar: ["CALENDARIO", root => renderCalendar(root)],
+  catalog: ["BUSCAR CURSOS", root => renderCatalog(root)],
   tasks: ["TAREAS", renderTasks],
   grades: ["CALIFICACIONES", renderGrades],
+  achievements: ["LOGROS", root => renderAchievements(root)],
+  panel: ["PANEL", root => renderPanel(root)],
+  reports: ["INFORMES", root => renderReports(root)],
   messages: ["MENSAJES", root => renderMessages(root)],
   notifications: ["NOTIFICACIONES", root => renderNotifications(root)],
   files: ["ARCHIVOS", renderNxFiles],
@@ -710,20 +715,37 @@ function renderCourses(root) {
   if (state.courseId) return renderCourse(root);
   root.append(pageTitle("TUS ASIGNATURAS", "Mis cursos", `${state.data.courses.length} asignaturas en ${state.account.name}`));
   if (!state.data.courses.length) { root.append(empty("▦", "Sin cursos", "No estás matriculado en ningún curso.")); return; }
-  const grid = h("div", { class: "course-grid" });
-  for (const c of state.data.courses) {
-    const banner = h("div", { class: "course-card-banner" });
-    loadImage(banner, c.banner, (e, d) => { e.style.backgroundImage = `url("${d}")`; });
-    const n = courseUnseen(c);
-    grid.append(h("button", { class: "course-card", onclick: () => { state.courseId = c.id; state.sectionId = null; setIView("courses"); } },
-      banner,
-      h("div", { class: "course-card-body" },
-        h("h3", { text: c.fullname }),
-        h("div", { class: "muted", text: (c.teachers[0] && c.teachers[0].fullname) || c.shortname }),
-        (() => { const p = typeof courseProgress === "function" ? courseProgress(c) : null; return p && p.pct != null ? h("div", { class: "course-card-progress" }, progressBar(p.pct), h("small", { class: "muted", text: `${p.pct} % completado` })) : null; })(),
-        n > 0 && chip(`${n} nuevo${n === 1 ? "" : "s"}`, "new"))));
-  }
-  root.append(grid);
+  // 0.8.6 · cursos ocultos: se puede ocultar un curso de esta lista (igual que en la web del aula) y volver a verlo con «Mostrar ocultos».
+  const bar = h("div", { class: "msg-toolbar" }), grid = h("div", { class: "course-grid" });
+  root.append(bar, grid);
+  const paint = () => {
+    const hidden = state.hidden || new Set(), showHidden = !!state.showHidden;
+    const list = state.data.courses.filter(c => showHidden || !hidden.has(c.id));
+    const nHidden = state.data.courses.filter(c => hidden.has(c.id)).length;
+    clear(bar);
+    if (nHidden || showHidden) bar.append(h("button", { class: "secondary small", type: "button", text: showHidden ? "Ocultar de nuevo los ocultos" : `Mostrar ocultos (${nHidden})`, onclick: () => { state.showHidden = !state.showHidden; paint(); } }));
+    clear(grid);
+    if (!list.length) grid.append(empty("▦", "Todos tus cursos están ocultos", "Pulsa «Mostrar ocultos» para verlos."));
+    for (const c of list) {
+      const banner = h("div", { class: "course-card-banner" });
+      loadImage(banner, c.banner, (e, d) => { e.style.backgroundImage = `url("${d}")`; });
+      const n = courseUnseen(c), isHidden = hidden.has(c.id);
+      const hideBtn = h("button", { class: "course-hide", type: "button", title: isHidden ? "Volver a mostrar este curso" : "Ocultar este curso de «Mis cursos»", "aria-label": isHidden ? "Mostrar curso" : "Ocultar curso", text: isHidden ? "👁" : "🚫",
+        onclick: async e => { e.stopPropagation(); hideBtn.disabled = true; try { await toggleHidden(c); paint(); } catch (err) { notify(err.message); hideBtn.disabled = false; } } });
+      grid.append(h("div", { class: "course-card-wrap" + (isHidden ? " is-hidden" : "") },
+        h("button", { class: "course-card", onclick: () => { state.courseId = c.id; state.sectionId = null; setIView("courses"); } },
+          banner,
+          h("div", { class: "course-card-body" },
+            h("h3", { text: c.fullname }),
+            h("div", { class: "muted", text: (c.teachers[0] && wf(c.teachers[0].fullname)) || c.shortname }),
+            (() => { const p = typeof courseProgress === "function" ? courseProgress(c) : null; return p && p.pct != null ? h("div", { class: "course-card-progress" }, progressBar(p.pct), h("small", { class: "muted", text: `${p.pct} % completado` })) : null; })(),
+            isHidden && chip("Oculto", "warn"),
+            n > 0 && chip(`${n} nuevo${n === 1 ? "" : "s"}`, "new"))),
+        state.hiddenOk === false ? null : hideBtn));
+    }
+  };
+  paint();
+  if (typeof loadHiddenCourses === "function" && !state.hiddenLoaded) loadHiddenCourses().then(() => { if (state.view === "courses" && !state.courseId && grid.isConnected) paint(); });
 }
 
 function openCompose(teacher, course) {
@@ -758,7 +780,7 @@ function renderCourse(root) {
     teachers.append(h("div", { class: "teacher-row" },
       h("button", { class: "teacher-btn", title: "Ver perfil en el aula",
         onclick: () => api("openExternal", `${state.data.site.url}/user/view.php?id=${t.id}&course=${c.id}`).catch(e => notify(e.message)) },
-        avatar(t.pic, t.fullname, "sm"), h("span", { text: t.fullname })),
+        avatar(t.pic, t.fullname, "sm"), h("span", { text: wf(t.fullname) })),
       h("button", { class: "primary", onclick: () => openCompose(t, c), text: "✉ Enviar mensaje" })));
   }
   if (!c.teachers.length) teachers.append(h("div", { class: "muted", text: "El aula no indica el profesorado de este curso." }));
@@ -1358,7 +1380,7 @@ async function renderParticipants(root, c) {
     };
     paint();
     return h("div", { class: "friend-row" }, avatar(p.pic, p.fullname, "sm"),
-      h("span", { class: "item-main" }, h("b", { text: p.fullname }), sub && h("span", { class: "muted", text: sub })), act);
+      h("span", { class: "item-main" }, h("b", { text: wf(p.fullname) }), sub && h("span", { class: "muted", text: sub })), act);
   }
   function draw() {
     clear(list);
@@ -1934,7 +1956,7 @@ function renderProfile(root) {
   // Sobre mí (descripción del perfil del aula)
   const about = h("div", { class: "profile-section" }, h("h3", { text: "SOBRE MÍ" }));
   if (p && p.description) about.append(h("p", { class: "profile-about", text: p.description }));
-  else about.append(h("p", { class: "muted", text: p ? "No tienes descripción en tu perfil del aula. Puedes escribirla en el aula original (Perfil → Editar perfil)." : "Aún no se ha leído tu perfil del aula. Pulsa «Actualizar perfil» o «Sincronizar»." }));
+  else about.append(h("p", { class: "muted", text: p ? "No tienes descripción en tu perfil del aula. Puedes escribirla con «Editar perfil», más abajo." : "Aún no se ha leído tu perfil del aula. Pulsa «Actualizar perfil» o «Sincronizar»." }));
   if (p && p.interests && p.interests.length) about.append(h("div", { class: "profile-tags" }, p.interests.map(t => chip(t))));
   root.append(about);
 
@@ -1955,6 +1977,8 @@ function renderProfile(root) {
   const stats = [[d.courses.length, "cursos"], [mods.filter(m => m.kind === "doc").length, "documentos"], [pending, "tareas pendientes"], [state.unseen.size, "novedades sin ver"]];
   root.append(h("div", { class: "profile-section" }, h("h3", { text: "RESUMEN" }),
     h("div", { class: "stat-grid" }, stats.map(([n, l]) => h("div", { class: "stat" }, h("b", { text: String(n) }), h("span", { class: "muted", text: l }))))));
+
+  if (typeof profileAccountActions === "function") root.append(profileAccountActions());   // 0.8.6: editar perfil, foto y preferencias
 
   // Tu aula
   const aulaRows = [["Aula", site.name], ["Dirección", site.url], ["Versión de Moodle", site.release], ["Última sincronización", d.syncedAt ? new Date(d.syncedAt).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" }) : ""]].filter(([, v]) => v);

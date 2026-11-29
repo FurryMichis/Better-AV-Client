@@ -20,11 +20,15 @@ const TOUR_LAUNCHER = [
 const TOUR_INSTANCE = [
   { sel: '.nav[data-iview="courses"]', title: "Mis cursos", text: "Tus asignaturas. Entra en un curso para ver sus temas, el progreso y marcar actividades como completadas.", side: "right" },
   { sel: '.nav[data-iview="calendar"]', title: "Calendario", text: "Entregas y eventos del centro y de tus cursos. También puedes crear los tuyos.", side: "right" },
+  { sel: '.nav[data-iview="catalog"]', title: "Buscar cursos", text: "Busca cursos de tu aula, explora las categorías y matricúlate en los que lo permiten.", side: "right" },
   { sel: '.nav[data-iview="tasks"]', title: "Tareas", text: "Todas tus tareas juntas, pendientes y entregadas. Pulsa una para entregarla desde la app.", side: "right" },
   { sel: '.nav[data-iview="grades"]', title: "Calificaciones", text: "Tus notas por asignatura.", side: "right" },
+  { sel: '.nav[data-iview="achievements"]', title: "Logros", text: "Tus insignias, competencias y planes de aprendizaje.", side: "right" },
+  { sel: '.nav[data-iview="panel"]', title: "Panel", text: "Los bloques de tu página de inicio del aula y de cada curso.", side: "right" },
+  { sel: '.nav[data-iview="reports"]', title: "Informes", text: "Si eres profesor: notas de toda la clase, actividad del alumnado y entregas, con exportación a CSV.", side: "right" },
   { sel: '.nav[data-iview="messages"]', title: "Mensajes", text: "Los mensajes de tu aula: chats, contactos y grupos. El número indica los no leídos.", side: "right" },
   { sel: '.nav[data-iview="notifications"]', title: "Notificaciones", text: "Los avisos de tu aula; puedes marcarlos como leídos y elegir cuáles recibir.", side: "right" },
-  { sel: '.nav[data-iview="profile"]', title: "Perfil", text: "Tu perfil del aula original y un acceso a tu cuenta Better AV.", side: "right" },
+  { sel: '.nav[data-iview="profile"]', title: "Perfil", text: "Tu perfil del aula: edítalo, cambia tu foto y ajusta tus preferencias.", side: "right" },
   { sel: "#sync-btn", title: "Sincronizar", text: "Vuelve a leer el aula para ver lo nuevo. Lo que es nuevo desde tu última visita sale marcado como NUEVO.", side: "bottom" },
   { sel: "#back-launcher", title: "Cambiar de cuenta", text: "Vuelve al gestor de cuentas para entrar a otra aula.", side: "right" }
 ];

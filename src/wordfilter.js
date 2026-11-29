@@ -19,7 +19,12 @@ const WORDS = [
   // inglés
   ["fuck", "(?:ing|ers?|ed|s|face|head)?"], ["shit", "(?:ty|head|s)?"], ["bitch", "(?:es|y)?"], ["asshole", "s?"], ["bastard", "s?"],
   ["cunt", "s?"], ["dickhead", "s?"], ["whore", "s?"], ["slut", "(?:s|ty)?"], ["motherfuck", "(?:er|ers|ing)"],
-  ["nigg", "(?:er|ers|a|as)"], ["fagg", "(?:ot|ots)"], ["retard", "(?:ed|s)?"]
+  // 0.8.6: variantes de la palabra con N y otros insultos racistas/homófobos (nigga, negga, nigger, niggah, nibba, n1gg4…).
+  // «nigg»/«negg» exigen dos g (así «Niger», el país, no se tapa); «nig»+a/ah/uh cubre «niga» y «nigaa».
+  ["nigg", "(?:e+rs?|e+rz|a+[hsz]*|u+h+s?|lets?)"], ["negg", "(?:e+rs?|e+rz|a+[hsz]*|u+h+s?)"],
+  ["nig", "(?:a+[hsz]*|u+h+s?)"], ["nibb", "(?:a|as|er|ers)"], ["neeg", "(?:a|as|er|ers)"],
+  ["kike", "s?"], ["chink", "s?"], ["spic", "s?"], ["tranny", ""], ["trannies", ""], ["wetback", "s?"],
+  ["fagg", "(?:ot|ots|et|ets)"], ["retard", "(?:ed|s)?"]
 ];
 
 const WF_ACCENTS = { á: "a", à: "a", ä: "a", â: "a", é: "e", è: "e", ë: "e", ê: "e", í: "i", ì: "i", ï: "i", î: "i", ó: "o", ò: "o", ö: "o", ô: "o", ú: "u", ù: "u", ü: "u", û: "u" };

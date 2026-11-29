@@ -3,7 +3,7 @@
 // Se carga después de renderer.js y activities.js (usa sus utilidades: h, api, notify, chip, avatar, actDialog…).
 
 const personRow = (u, ...actions) => h("div", { class: "friend-row" }, avatar(u.pic, u.name, "sm"),
-  h("span", { class: "item-main" }, h("b", { text: u.name }),
+  h("span", { class: "item-main" }, h("b", { text: wf(u.name) }),
     h("span", { class: "muted", text: [u.online ? "● en línea" : "", u.contact ? "Contacto" : "", u.blocked ? "Bloqueado" : "", !u.canMessage && u.requiresContact ? "Solo acepta mensajes de sus contactos" : ""].filter(Boolean).join(" · ") })),
   h("div", { class: "acts" }, actions.filter(Boolean)));
 
@@ -50,7 +50,7 @@ async function renderMessages(root) {
       const unreadChip = cv.unread > 0 && !cv.muted ? chip(String(cv.unread), "new") : null;
       const btn = h("button", { class: "conv" + (active && active.id === cv.id ? " active" : "") },
         cv.type === 2 ? h("div", { class: "pic sm group-pic", text: "👥" }) : avatar(cv.pic, cv.name, "sm"),
-        h("span", { class: "item-main" }, h("b", { text: cv.name }), h("span", { class: "muted", text: cv.last.slice(0, 60) })),
+        h("span", { class: "item-main" }, h("b", { text: wf(cv.name) }), h("span", { class: "muted", text: wf(cv.last.slice(0, 60)) })),
         cv.type === 2 ? chip("GRUPO") : null, cv.muted ? h("span", { class: "muted", title: "Silenciado", text: "🔕" }) : null, unreadChip);
       btn._chip = unreadChip;
       btn.addEventListener("click", () => openConv(cv).catch(e => notify(e.message)));
@@ -74,8 +74,8 @@ async function renderMessages(root) {
     for (const m of msgs) {
       const mine = m.from === me;
       box.append(h("div", { class: `bubble ${mine ? "mine" : ""}` },
-        isGroup && !mine ? h("div", { class: "bubble-from", text: (data.members[m.from] || {}).name || "Alguien" }) : null,
-        h("div", { text: m.text }),
+        isGroup && !mine ? h("div", { class: "bubble-from", text: wf((data.members[m.from] || {}).name || "Alguien") }) : null,
+        h("div", { text: wf(m.text) }),
         h("small", { text: fmtDate(m.time) }),
         h("button", { class: "bubble-del", type: "button", title: "Borrar para mí", "aria-label": "Borrar mensaje", text: "🗑", onclick: async e => {
           if (!confirm("¿Borrar este mensaje? Solo desaparece para ti.")) return;
@@ -121,7 +121,7 @@ async function renderMessages(root) {
       clear(thread).append(h("div", { class: "muted pad", text: "Selecciona un chat." })); await loadList();
     }, "secondary danger"));
 
-    clear(thread).append(h("div", { class: "thread-head" }, h("span", { text: cv.name }),
+    clear(thread).append(h("div", { class: "thread-head" }, h("span", { text: wf(cv.name) }),
       cv.type === 2 ? chip("GRUPO") : null), acts, box, composer);
     box.scrollTop = box.scrollHeight;
   }
@@ -140,7 +140,7 @@ async function renderMessages(root) {
       const cv = convs.find(x => x.id === id);
       if (cv) await openConv(cv); else clear(thread).append(h("div", { class: "muted pad", text: "Mensaje enviado. Aparecerá en la lista enseguida." }));
     }) });
-    clear(thread).append(h("div", { class: "thread-head", text: `Nuevo mensaje a ${u.name}` }), h("div", { class: "bubbles" }, h("div", { class: "muted pad", text: "Aún no habéis hablado." })), h("div", { class: "composer" }, input, send));
+    clear(thread).append(h("div", { class: "thread-head", text: `Nuevo mensaje a ${wf(u.name)}` }), h("div", { class: "bubbles" }, h("div", { class: "muted pad", text: "Aún no habéis hablado." })), h("div", { class: "composer" }, input, send));
     input.focus();
   }
 
@@ -333,7 +333,7 @@ async function renderNotifications(root) {
       }
       if (n.url) api("openExternal", n.url).catch(e => notify(e.message));
     } }, h("span", { class: "item-icon", text: "⚑" }),
-      h("span", { class: "item-main" }, h("b", { text: n.subject }), h("span", { class: "muted", text: n.text.slice(0, 140) })),
+      h("span", { class: "item-main" }, h("b", { text: wf(n.subject) }), h("span", { class: "muted", text: wf(n.text.slice(0, 140)) })),
       badge, h("span", { class: "muted", text: fmtDate(n.time) }));
     box.append(row);
   }

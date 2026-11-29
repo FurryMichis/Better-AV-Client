@@ -19,6 +19,7 @@ const sync = require("./lib/sync");
 const nxfiles = require("./lib/nxfiles");
 const act = require("./lib/activities");
 const soc = require("./lib/social");
+const acct = require("./lib/account");
 const splash = require("./lib/splash");
 const secure = require("./lib/secure");
 const safefile = require("./lib/safefile");
@@ -208,7 +209,7 @@ async function pollMessages() {
         if (mainWindow && !mainWindow.isDestroyed()) {
           mainWindow.webContents.send("msg:update", {
             accountId: acc.id, total,
-            fresh: shown.map(cv => ({ name: cv.name, text: cv.last.slice(0, 120) }))
+            fresh: shown.map(cv => ({ name: wf(cv.name), text: wf(cv.last.slice(0, 120)) }))
           });
         }
         if (shown.length) announceMessages(acc, accounts.length > 1, shown);
@@ -229,7 +230,7 @@ function announceMessages(acc, multi, fresh) {
   }
   for (const cv of fresh) {
     const count = cv.unread > 1 ? `${cv.unread} mensajes nuevos · ` : "";
-    announce(`Mensaje de ${cv.name}${suffix}`, `${count}${cv.last}`, acc.icon, action);
+    announce(`Mensaje de ${wf(cv.name)}${suffix}`, `${count}${wf(cv.last)}`, acc.icon, action);
   }
 }
 function scheduleMessages(firstDelayMs) {
@@ -1172,6 +1173,62 @@ socHandle("soc:notifRead", (c, _me, nid) => soc.notifRead(c, nid));
 socHandle("soc:notifReadAll", (c, me) => soc.notifReadAll(c, me));
 socHandle("soc:notifPrefs", (c, me) => soc.notifPrefs(c, me));
 socHandle("soc:notifPrefsSave", (c, me, payload) => soc.notifPrefsSave(c, me, payload || {}));
+
+// ---- cuenta y navegación (0.8.6): perfil, foto, preferencias, insignias, competencias, planes, bloques,
+//      buscar cursos y matricularse, categorías, cursos ocultos e informes del profesor (lib/account.js)
+const accHandle = (channel, fn) => socHandle(channel, async (c, me, ...a) => { try { return await fn(c, me, ...a); } catch (e) { throw acct.friendly(e); } });
+const IMAGE_MAGIC = [[0x89, 0x50, 0x4e, 0x47], [0xff, 0xd8, 0xff], [0x47, 0x49, 0x46, 0x38]];   // PNG, JPEG, GIF
+const MAX_PICTURE = 5 * 1024 * 1024;
+
+accHandle("acc:profileSave", (c, me, fields) => acct.updateProfile(c, me, fields));
+const dropImageCache = id => { for (const k of [...imageCache.keys()]) if (k.startsWith(`${id}|`)) imageCache.delete(k); };
+handle("acc:pickPicture", async (_e, id) => {   // se elige en el selector del sistema; la interfaz nunca ve la ruta
+  const r = await dialog.showOpenDialog(mainWindow, { title: "Elige tu foto de perfil", properties: ["openFile"], filters: [{ name: "Imágenes", extensions: ["png", "jpg", "jpeg", "gif"] }] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const file = r.filePaths[0];
+  const st = await fs.promises.stat(file);
+  if (!st.isFile() || st.size > MAX_PICTURE) throw new Error("La imagen pesa demasiado (máximo 5 MB).");
+  const buf = await fs.promises.readFile(file);
+  if (!IMAGE_MAGIC.some(m => m.every((b, i) => buf[i] === b))) throw new Error("El archivo no es una imagen PNG, JPG o GIF.");
+  const ext = buf[0] === 0x89 ? ".png" : buf[0] === 0xff ? ".jpg" : ".gif";
+  try {
+    const out = await withClient(id, async c => acct.setPicture(c, await userIdOf(id, c), { name: `foto-perfil${ext}`, buf }));
+    dropImageCache(id);
+    return out;
+  } catch (e) { throw acct.friendly(e); }
+});
+handle("acc:removePicture", async (_e, id) => {
+  try { const r = await withClient(id, async c => acct.setPicture(c, await userIdOf(id, c), null)); dropImageCache(id); return r; } catch (e) { throw acct.friendly(e); }
+});
+accHandle("acc:prefsGet", (c, me) => acct.prefsGet(c, me));
+accHandle("acc:prefsSave", (c, me, changes) => acct.prefsSave(c, me, changes));
+
+accHandle("acc:badges", (c, me) => acct.badges(c, me));
+accHandle("acc:plans", (c, me) => acct.plans(c, me));
+accHandle("acc:planDetail", (c, _me, planId) => acct.planDetail(c, planId));
+accHandle("acc:courseCompetencies", (c, me, courseId) => acct.courseCompetencies(c, me, courseId));
+accHandle("acc:dashBlocks", (c, me) => acct.dashboardBlocks(c, me));
+accHandle("acc:courseBlocks", (c, _me, courseId) => acct.courseBlocks(c, courseId));
+
+accHandle("acc:searchCourses", (c, _me, term, page) => acct.searchCourses(c, term, page));
+accHandle("acc:enrolMethods", (c, _me, courseId) => acct.enrolMethods(c, courseId));
+accHandle("acc:enrolSelf", (c, _me, courseId, instanceId, key) => acct.enrolSelf(c, courseId, instanceId, key));
+accHandle("acc:categories", (c, _me, parent) => acct.categories(c, parent));
+accHandle("acc:categoryCourses", (c, _me, categoryId) => acct.categoryCourses(c, categoryId));
+accHandle("acc:hiddenCourses", (c) => acct.hiddenCourseIds(c));
+accHandle("acc:setHidden", (c, me, courseId, hidden) => acct.setCourseHidden(c, me, courseId, !!hidden));
+
+accHandle("acc:classGrades", (c, _me, courseId) => acct.classGrades(c, courseId));
+accHandle("acc:classActivity", (c, _me, courseId) => acct.classActivity(c, courseId));
+accHandle("acc:courseAssignments", (c, _me, courseId) => acct.courseAssignments(c, courseId));
+accHandle("acc:assignStatus", (c, _me, assignId) => acct.assignmentStatus(c, assignId));
+handle("acc:saveCsv", async (_e, name, rows) => {   // exporta un informe a CSV (Excel): el sistema pide dónde guardarlo
+  if (!Array.isArray(rows) || rows.length > 6000) throw new Error("Informe no válido.");
+  const r = await dialog.showSaveDialog(mainWindow, { title: "Guardar informe", defaultPath: path.join(app.getPath("downloads"), safeName(`${String(name || "informe").slice(0, 80)}.csv`)), filters: [{ name: "CSV (Excel)", extensions: ["csv"] }] });
+  if (r.canceled || !r.filePath) return false;
+  await fs.promises.writeFile(r.filePath, acct.toCsv(rows), "utf8");
+  return true;
+});
 
 // ---------------------------------------------------------------- endurecimiento general
 // Ninguna ventana puede incrustar <webview>, y la sesión por defecto (ventanas propias con archivos locales) no concede

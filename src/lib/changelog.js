@@ -3,6 +3,19 @@
 // kind: "new" = función nueva · "fix" = arreglo · "improve" = mejora
 module.exports = [
   {
+    version: "0.8.6", headline: "Perfil editable, logros, catálogo e informes",
+    summary: "Edita tu perfil y tu foto, mira tus insignias y competencias, busca cursos y matricúlate, y si eres profesor consulta las notas de toda la clase.",
+    items: [
+      { kind: "new", title: "Editar perfil, foto y preferencias", text: "En «Perfil»: edita tu descripción, ciudad, país, centro e intereses, cambia o quita tu foto y ajusta preferencias del aula (formato de hora del calendario, quién puede escribirte…). Si tu aula no deja editar desde aplicaciones, te lo dice y abre el editor en el navegador." },
+      { kind: "new", title: "Logros", text: "Tus insignias (con detalle y fecha), las competencias de cada curso con tu nivel y tus planes de aprendizaje." },
+      { kind: "new", title: "Panel", text: "Los bloques de tu página de inicio del aula y los de cada curso (calendario, cronología, resumen de cursos…)." },
+      { kind: "new", title: "Buscar cursos y matricularte", text: "Busca cursos de tu aula, explora las categorías (también las ocultas si tu aula te deja verlas) y matricúlate con la matrícula automática, con clave si la piden." },
+      { kind: "new", title: "Cursos ocultos", text: "Oculta cursos de «Mis cursos» con el botón de cada tarjeta y vuélvelos a ver con «Mostrar ocultos». Es el mismo ajuste que usa la web del aula." },
+      { kind: "new", title: "Informes del profesor", text: "Si eres profesor: calificaciones de toda la clase con medias, actividad del alumnado (quién no entra) y entregas de cada tarea. Se exportan a CSV para Excel." },
+      { kind: "improve", title: "Filtro de palabras más amplio", text: "Ahora cubre más variantes (nigga, negga, nigger, niggah… también con números o letras repetidas) y otros insultos de odio, sin tapar palabras normales como «Niger». Se aplica además a los nombres y mensajes de tu aula (chats, participantes, foros, avisos), no solo a los de Better AV." }
+    ]
+  },
+  {
     version: "0.8.5", headline: "Buscador de aulas, visita guiada y filtro de palabras",
     summary: "Encuentra tu aula virtual escribiendo el nombre de tu centro, aprende la app con globos que señalan cada apartado y chatea con un filtro de palabras suave.",
     items: [

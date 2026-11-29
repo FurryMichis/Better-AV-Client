@@ -1,4 +1,4 @@
-# Better AV Client 0.8.5
+# Better AV Client 0.8.6
 
 Cliente de escritorio para aulas virtuales Moodle: la de la Xunta de Galicia y las de otras comunidades (Aules, Moodle Centros, Àgora…). **Para Windows y Linux.** (macOS ya no tiene compatibilidad desde la 0.6.6.)
 
@@ -46,6 +46,19 @@ Para probar sin compilar: `npm start`.
   activa «Modo compatible» en Ajustes o en Apariencia (desactiva la decodificación por hardware y reinicia la app). El vídeo se pausa si la ventana no se ve.
 - Google puede pedir verificación extra al iniciar sesión dentro del overlay; el botón ↗ abre la página en tu navegador.
 - Las tareas, los cuestionarios y los foros se gestionan desde la app (desde la 0.8.1); lo que el aula no permita por la API se abre en el navegador.
+
+## Novedades de la 0.8.6
+
+Todo usa la API de servicios web de Moodle (`src/lib/account.js`, interfaz en `src/accountview.js`). **No se ha podido probar contra aulas reales** (solo con un Moodle simulado): cada aula activa y permite funciones distintas, y lo que no permita se muestra como aviso con botón «Abrir en el navegador».
+
+- **Editar perfil, foto y preferencias**: `core_user_update_users` (descripción, ciudad, país, centro, departamento, intereses, idioma), `core_user_update_picture` (foto; el archivo se elige en el selector del sistema y se comprueba el tipo real) y preferencias por `core_user_update_user_preferences` / `core_user_set_user_preferences` con una lista cerrada de claves y valores (hora y semana del calendario, eventos próximos, quién puede escribirte). Muchas aulas bloquean `core_user_update_users` a los alumnos: entonces se ofrece el editor web.
+- **Logros**: insignias (`core_badges_get_user_badges`), competencias por curso con tu nivel (`core_competency_*`) y planes de aprendizaje (`core_competency_list_user_plans`, `list_plan_competencies`).
+- **Panel**: bloques del panel (`core_block_get_dashboard_blocks`) y de un curso (`core_block_get_course_blocks`); el HTML pasa por el mismo saneador que los cuestionarios.
+- **Buscar cursos y matricularse**: `core_course_search_courses`, categorías (`core_course_get_categories`, `core_course_get_courses_by_field`) y matrícula automática (`enrol_self_enrol_user`, con clave si hace falta). Tras matricularte se sincroniza.
+- **Cursos ocultos**: preferencia `block_myoverview_hidden_course_<id>` (la misma que la web) y `core_course_get_enrolled_courses_by_timeline_classification` con `hidden`. Si el aula no lo permite, el botón desaparece.
+- **Informes del profesor** («Informes»; se detecta que eres profesor al sincronizar, y se puede forzar con «Mostrar todos los cursos»): `gradereport_user_get_grade_items` sin usuario (notas de toda la clase + medias), `core_enrol_get_enrolled_users` (último acceso), `mod_assign_list_participants` + `mod_assign_get_grades` (entregas). Exportación a CSV (separador `;`, BOM para Excel y celdas que empiezan por `=+-@` neutralizadas).
+- **Filtro de palabras ampliado** (`src/wordfilter.js`): variantes de nigga/negga/nigger/niggah/nibba (también con números y letras repetidas; «Niger» no se tapa) y otros insultos de odio; ahora también se aplica a nombres y mensajes de Moodle (chats, participantes, foros, avisos).
+- No hay cambios en Supabase en esta versión.
 
 ## Novedades de la 0.8.5
 

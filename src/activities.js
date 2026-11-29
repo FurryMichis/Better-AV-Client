@@ -176,7 +176,7 @@ async function openAssignment(m, course) {
     const list = h("div", { class: "act-comments" });
     for (const k of data.comments) {
       list.append(h("div", { class: "act-comment" + (k.mine ? " mine" : "") }, avatar(k.pic, k.name, "sm"),
-        h("div", {}, h("div", { class: "act-c-head" }, h("b", { text: k.name }), h("span", { class: "muted", text: fmtDate(k.time) })), actText(k.text))));
+        h("div", {}, h("div", { class: "act-c-head" }, h("b", { text: wf(k.name) }), h("span", { class: "muted", text: fmtDate(k.time) })), actText(wf(k.text)))));
     }
     if (!data.comments.length) list.append(h("div", { class: "muted", text: "Sin comentarios." }));
     box.append(actSection("Comentarios de la entrega", list));
@@ -502,7 +502,7 @@ async function openForum(m, course) {
         list.append(h("button", { class: "item", type: "button", onclick: () => showThread(d) },
           avatar(d.pic, d.author, "sm"),
           h("span", { class: "item-main" }, h("b", { text: (d.pinned ? "📌 " : "") + d.title }),
-            h("span", { class: "muted", text: `${d.author} · ${fmtDate(d.modified || d.created)} · ${d.replies} respuesta${d.replies === 1 ? "" : "s"}` }),
+            h("span", { class: "muted", text: `${wf(d.author)} · ${fmtDate(d.modified || d.created)} · ${d.replies} respuesta${d.replies === 1 ? "" : "s"}` }),
             d.preview ? h("span", { class: "muted act-preview", text: d.preview }) : null),
           d.unread ? chip(`${d.unread} nuevo${d.unread === 1 ? "" : "s"}`, "new") : null, d.locked ? chip("Cerrado") : null));
       }
@@ -570,9 +570,9 @@ async function openForum(m, course) {
       box.append(h("article", { class: "act-post" + (p.unread ? " unread" : ""), style: `margin-left:${Math.min(depth, 5) * 22}px` },
         avatar(p.pic, p.author, "sm"),
         h("div", { class: "act-post-main" },
-          h("div", { class: "act-c-head" }, h("b", { text: p.author }), h("span", { class: "muted", text: fmtDate(p.time) }), p.unread ? chip("NUEVO", "new") : null),
-          p.subject && depth === 0 ? null : (p.subject ? h("div", { class: "muted", text: p.subject }) : null),
-          actText(p.text), actFiles(p.files),
+          h("div", { class: "act-c-head" }, h("b", { text: wf(p.author) }), h("span", { class: "muted", text: fmtDate(p.time) }), p.unread ? chip("NUEVO", "new") : null),
+          p.subject && depth === 0 ? null : (p.subject ? h("div", { class: "muted", text: wf(p.subject) }) : null),
+          actText(wf(p.text)), actFiles(p.files),
           p.canReply && d.canReply ? h("button", { class: "secondary small", type: "button", text: "Responder", onclick: () => composeDialog("Responder", false, { subject: subjectOf(p) }, async (subject, text, follow) => {
             await api("forumReply", state.accountId, p.id, subject, text, follow);
             if (follow) subscribed.set(d.id, true);
